@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vermont Snow Forecaster</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Vermont Snow Forecaster</h1>
+    <div class="controls">
+      <label>Ski type
+        <select id="skiType"></select>
+      </label>
+      <div class="seg" id="spine" role="group" aria-label="Spine">
+        <button data-v="all" class="on">All VT</button>
+        <button data-v="north">Northern spine</button>
+        <button data-v="south">Southern spine</button>
+      </div>
+      <div class="seg" id="design" role="group" aria-label="Design option">
+        <button data-v="pins" class="on" title="Design A">A · Pin map</button>
+        <button data-v="grid" title="Design B">B · Spine grid</button>
+        <button data-v="heat" title="Design C">C · Heat field</button>
+      </div>
+      <button id="refresh" class="ghost" title="Fetch fresh forecasts">↻ Refresh</button>
+    </div>
+  </header>
+
+  <section id="summary" class="summary" hidden>
+    <div class="summary-body">
+      <span class="tag">Auto summary <em>(placeholder for your AI agent)</em></span>
+      <p id="summaryText"></p>
+    </div>
+    <div class="summary-actions">
+      <button id="letsGo" class="primary">Let's do it</button>
+      <button id="dismiss" class="ghost" aria-label="Dismiss">✕</button>
+    </div>
+  </section>
+
+  <nav class="days" id="days" aria-label="Day"></nav>
+
+  <main class="layout">
+    <section class="viewport">
+      <div id="map" class="view"></div>
+      <div id="grid" class="view" hidden></div>
+      <div id="status" class="status">Loading forecasts…</div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <aside id="detail" class="detail">
+      <p class="muted">Click a mountain to see its forecast, surface conditions, and what each weather model says.</p>
+    </aside>
+  </main>
+
+  <footer class="sources">
+    <strong>Sources:</strong>
+    Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+    (<span id="modelList">GFS/HRRR, ECMWF, GEM, ICON</span>; CC BY 4.0),
+    blended by simple average at each summit's elevation.
+    Text forecasts from the <a href="https://www.weather.gov/btv/" target="_blank" rel="noopener">National Weather Service</a>.
+    Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>.
+    <span class="warn">Scores are placeholder rules, not a real conditions model yet.</span>
+    <span id="fetchedAt"></span>
+  </footer>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/mountains.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
