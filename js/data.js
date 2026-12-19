@@ -84,7 +84,9 @@
       } catch (_) { /* ignore bad cache */ }
     }
 
-    const settled = await Promise.allSettled(MODELS.map(fetchModel));
+    // Retry each model once: a single model hiccuping is common.
+    const withRetry = (model) => fetchModel(model).catch(() => fetchModel(model));
+    const settled = await Promise.allSettled(MODELS.map(withRetry));
     const okModels = [];
     const failed = [];
     settled.forEach((r, i) => (r.status === "fulfilled" ? okModels.push({ model: MODELS[i], data: r.value }) : failed.push({ model: MODELS[i], error: String(r.reason) })));
