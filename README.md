@@ -13,6 +13,7 @@ This is version 1: a map of Vermont ski areas, colored good-to-bad for the kind 
   - **A · Pin map**: one colored dot per mountain with its score.
   - **B · Spine grid**: mountains north to south, days across. The whole week at a glance.
   - **C · Heat field**: a smooth colored glow over the map.
+- **Flip the map view** (buttons at the top right of the map): Driving, Topographic, Satellite, Hybrid (satellite with roads and names) or Simple. Works with designs A and C, and your choice is remembered.
 - **Click a mountain** for its week at the summit (snow, rain, lows/highs, gusts), a surface-condition guess (powder, packed, granular, refrozen/icy, wet), an ice-risk flag, what each weather model predicts, and the National Weather Service text forecast.
 - **Summary blurb** on open with "Let's do it" or ✕. Right now it's a fill-in-the-blanks template; it's the spot for your AI agent to write the real summary.
 
@@ -28,7 +29,8 @@ No install needed. Download or clone the repo and **double-click `index.html`**.
 |---|---|---|
 | Open-Meteo | Daily snow, rain, temps, gusts at each summit's elevation, from 4 models: NOAA GFS+HRRR, ECMWF IFS, Canada GEM, DWD ICON | https://open-meteo.com |
 | National Weather Service | Text forecast for each mountain | https://www.weather.gov/btv/ |
-| OpenStreetMap / CARTO | Background map | https://www.openstreetmap.org |
+| Esri | Driving, Satellite, Hybrid and Simple map views | https://www.esri.com |
+| USGS The National Map | Topographic map view | https://www.usgs.gov/programs/national-geospatial-program/national-map |
 
 The models are blended with a **simple average**. Each one is fetched separately (`fetchModel` in `js/data.js`), which maps neatly onto the "one subagent per model" setup you want to build.
 
@@ -65,6 +67,7 @@ Plain HTML/CSS/JS, no build step. Leaflet 1.9.4 is vendored in `vendor/leaflet/`
 
 ```
 js/mountains.js   mountain list
+js/basemaps.js    map views (add or swap one here)
 js/data.js        fetch + blend (Open-Meteo, NWS)
 js/scoring.js     PLACEHOLDER conditions + score rules
 js/app.js         UI, the three designs, summary, detail panel
