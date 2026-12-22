@@ -23,7 +23,7 @@ window.MOUNTAINS = [
   { id: "pico",       name: "Pico",                spine: "south", lat: 43.6617, lon: -72.8423, summitFt: 3967, baseFt: 2000, nwsOffice: "BTV" },
   { id: "killington", name: "Killington",          spine: "south", lat: 43.6045, lon: -72.8201, summitFt: 4241, baseFt: 1165, nwsOffice: "BTV" },
   { id: "okemo",      name: "Okemo",               spine: "south", lat: 43.4017, lon: -72.7170, summitFt: 3344, baseFt: 1144, nwsOffice: "ALY" },
-  { id: "bromley",    name: "Bromley",             spine: "south", lat: 43.2276, lon: -72.9389, summitFt: 3284, baseFt: 1950, nwsOffice: "ALY" },
+  { id: "bromley",    name: "Bromley",             spine: "south", lat: 43.2276, lon: -72.9389, summitFt: 3284, baseFt: 1950, nwsOffice: "ALY", labelLeft: true },
   { id: "magic",      name: "Magic Mountain",      spine: "south", lat: 43.2014, lon: -72.7731, summitFt: 2850, baseFt: 1350, nwsOffice: "ALY" },
   { id: "stratton",   name: "Stratton",            spine: "south", lat: 43.1134, lon: -72.9081, summitFt: 3875, baseFt: 1872, nwsOffice: "ALY" },
   { id: "mountsnow",  name: "Mount Snow",          spine: "south", lat: 42.9602, lon: -72.9204, summitFt: 3600, baseFt: 1900, nwsOffice: "ALY" },

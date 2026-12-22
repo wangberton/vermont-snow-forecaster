@@ -1,6 +1,7 @@
 // App: wires controls, the three design options, the summary blurb and the detail panel.
 (function () {
   const { SKI_TYPES, score, confidence } = window.VSFScore;
+  const BASEMAPS = window.VSF_BASEMAPS;
   const $ = (id) => document.getElementById(id);
 
   const state = {
@@ -111,15 +112,32 @@
   }
 
   // ---------- Leaflet map shared by designs A and C ----------
-  let map, layer, heatOverlay;
+  let map, layer, heatOverlay, baseLayer;
   const VT_BOUNDS = L.latLngBounds([42.70, -73.45], [45.03, -71.45]);
   function initMap() {
     map = L.map("map", { zoomControl: true, attributionControl: true }).fitBounds(VT_BOUNDS);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      maxZoom: 14, subdomains: "abcd",
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>',
-    }).addTo(map);
     layer = L.layerGroup().addTo(map);
+    $("basemap").innerHTML = BASEMAPS.map((b) => `<button data-v="${b.id}" title="${b.title}">${b.label}</button>`).join("");
+    $("basemap").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (b) setBasemap(b.dataset.v);
+    };
+    let saved = null;
+    try { saved = localStorage.getItem("vsf-basemap"); } catch (_) { /* storage blocked */ }
+    setBasemap(saved);
+  }
+  // Swaps only the background; pins, heat field, zoom and position stay put.
+  function setBasemap(id) {
+    const b = BASEMAPS.find((x) => x.id === id) || BASEMAPS[0];
+    if (baseLayer) map.removeLayer(baseLayer);
+    const tiles = [b.url, ...(b.overlays || [])].map((url, i) =>
+      L.tileLayer(url, { maxZoom: 17, maxNativeZoom: b.nativeZoom, attribution: b.credit, zIndex: i + 1 }));
+    baseLayer = L.layerGroup(tiles).addTo(map);
+    for (const x of $("basemap").children) {
+      x.classList.toggle("on", x.dataset.v === b.id);
+      x.setAttribute("aria-pressed", x.dataset.v === b.id);
+    }
+    try { localStorage.setItem("vsf-basemap", b.id); } catch (_) { /* storage blocked */ }
   }
   function fitMap() {
     if (!map || !state.data) return;
@@ -139,8 +157,9 @@
         fillColor: color(r.score), fillOpacity: 0.95,
       }).addTo(layer);
       c.bindTooltip(String(r.score), { permanent: true, direction: "center", className: "pin-label" });
-      L.marker([m.lat, m.lon], { opacity: 0, interactive: false }).addTo(layer)
-        .bindTooltip(m.name, { permanent: true, direction: "right", offset: [12, 0], className: "name-label" });
+      // Empty divIcon: the default pin icon would shift the name off its mountain.
+      L.marker([m.lat, m.lon], { icon: L.divIcon({ className: "", iconSize: [0, 0] }), interactive: false, keyboard: false }).addTo(layer)
+        .bindTooltip(m.name, { permanent: true, direction: m.labelLeft ? "left" : "right", offset: [m.labelLeft ? -16 : 16, 0], className: "name-label" });
       c.on("click", () => select(m.id));
     }
   }
@@ -181,7 +200,7 @@
     for (const p of pts) {
       const sel = p.m.id === state.selected;
       const c = L.circleMarker([p.lat, p.lon], { radius: sel ? 7 : 5, color: "#111", weight: sel ? 3 : 1.5, fillColor: "#fff", fillOpacity: 1 }).addTo(layer);
-      c.bindTooltip(`${p.m.name} · ${p.s}`, { permanent: true, direction: "right", offset: [8, 0], className: "name-label" });
+      c.bindTooltip(`${p.m.name} · ${p.s}`, { permanent: true, direction: p.m.labelLeft ? "left" : "right", offset: [p.m.labelLeft ? -8 : 8, 0], className: "name-label" });
       c.on("click", () => select(p.m.id));
     }
   }
@@ -279,6 +298,7 @@
     const isGrid = state.design === "grid";
     $("map").hidden = isGrid;
     $("grid").hidden = !isGrid;
+    $("basemap").hidden = isGrid;
     if (isGrid) renderGrid();
     else {
       map.invalidateSize();

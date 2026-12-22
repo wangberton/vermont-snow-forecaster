@@ -2,6 +2,7 @@
 // (no network needed), clicks through all three designs, and saves screenshots.
 //
 // Run:  node scripts/smoke-test.js      (needs: npm i -D playwright)
+const assert = require("assert");
 const path = require("path");
 const fs = require("fs");
 const { chromium } = require("playwright");
@@ -51,19 +52,41 @@ function fakeOpenMeteo(url) {
     { name: "Today", detailedForecast: "Snow showers. High near 22. (fake test text)" },
     { name: "Tonight", detailedForecast: "Snow likely, 2 to 4 inches. (fake test text)" },
   ] } } }));
-  await page.route("https://*.basemaps.cartocdn.com/**", (r) => r.fulfill({ status: 204 }));
+  // Map tiles: blank, but remember which URLs each view asked for.
+  let tiles = [];
+  for (const host of ["server.arcgisonline.com", "basemap.nationalmap.gov"]) {
+    await page.route(`https://${host}/**`, (r) => { tiles.push(r.request().url()); return r.fulfill({ status: 204 }); });
+  }
 
   await page.goto("file://" + path.join(ROOT, "index.html"));
   await page.waitForSelector(".pin-label");
   await page.screenshot({ path: path.join(OUT, "a-pin-map.png") });
 
+  // Every map view loads its own tiles, keeps the pins, and is remembered.
+  const views = await page.evaluate(() => window.VSF_BASEMAPS.map((b) => ({ id: b.id, prefixes: [b.url, ...(b.overlays || [])].map((u) => u.split("{")[0]) })));
+  for (const v of [...views.slice(1), views[0]]) {
+    tiles = [];
+    await page.click(`#basemap button[data-v="${v.id}"]`);
+    await page.waitForTimeout(200);
+    assert(v.prefixes.every((p) => tiles.some((u) => u.startsWith(p))) && tiles.every((u) => v.prefixes.some((p) => u.startsWith(p))), `${v.id}: wrong or missing tiles`);
+    assert.equal(await page.locator("#basemap button.on").getAttribute("data-v"), v.id);
+    assert.equal(await page.locator(".pin-label").count(), 15, `${v.id}: pins missing`);
+  }
+  await page.click('#basemap button[data-v="topo"]');
+  await page.reload();
+  await page.waitForSelector(".pin-label");
+  assert.equal(await page.locator("#basemap button.on").getAttribute("data-v"), "topo", "view not remembered");
+  await page.click('#basemap button[data-v="driving"]');
+
   await page.click("#letsGo");
+  assert(await page.locator("#summary").isHidden(), "summary did not close");
   await page.waitForSelector("#nws p");
   await page.selectOption("#skiType", "powder");
   await page.screenshot({ path: path.join(OUT, "a-pin-map-powder-detail.png") });
 
   await page.click('#design button[data-v="grid"]');
   await page.waitForSelector(".spine-grid td");
+  assert(await page.locator("#basemap").isHidden(), "map view buttons showing on the grid");
   await page.screenshot({ path: path.join(OUT, "b-spine-grid.png") });
 
   await page.click('#design button[data-v="heat"]');

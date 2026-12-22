@@ -44,6 +44,7 @@
   <main class="layout">
     <section class="viewport">
       <div id="map" class="view"></div>
+      <div class="seg basemap" id="basemap" role="group" aria-label="Map view"></div>
       <div id="grid" class="view" hidden></div>
       <div id="status" class="status">Loading forecasts…</div>
       <div class="legend" id="legend"></div>
@@ -59,7 +60,7 @@
     (<span id="modelList">GFS/HRRR, ECMWF, GEM, ICON</span>; CC BY 4.0),
     blended by simple average at each summit's elevation.
     Text forecasts from the <a href="https://www.weather.gov/btv/" target="_blank" rel="noopener">National Weather Service</a>.
-    Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>.
+    Background map credits are in the corner of the map.
     <span class="warn">Scores are placeholder rules, not a real conditions model yet.</span>
     <span id="fetchedAt"></span>
   </footer>
@@ -68,6 +69,7 @@
   <script src="js/mountains.js"></script>
   <script src="js/data.js"></script>
   <script src="js/scoring.js"></script>
+  <script src="js/basemaps.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
